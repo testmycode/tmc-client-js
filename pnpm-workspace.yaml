@@ -1,0 +1,29 @@
+engineStrict: true
+
+pmOnFail: download
+
+minimumReleaseAge: 10080
+minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExcludePrune: true
+
+nodeVersion: 26.13.0
+
+preferFrozenLockfile: true
+
+registrySupportsTimeField: false
+
+resolutionMode: time-based
+
+strictDepBuilds: true
+
+trustLockfile: true
+
+updateNotifier: false
+
+# A phantom dependency here would ship to consumers as a missing import, so fail on it locally.
+hoistPattern: []
+
+autoDedupe: true
+
+lockfile:
+  includeResolutionSettings: true

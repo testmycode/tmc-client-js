@@ -1,0 +1,6 @@
+#!/bin/bash
+# Safe oxlint fixes only (never --fix-suggestions/--fix-dangerously), and always exit 0 so the
+# pre-commit hook never blocks a commit; `pnpm run lint:ci` is the failing gate.
+set -u
+pnpm exec oxlint --fix "$@" || true
+exit 0
