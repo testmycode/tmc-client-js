@@ -1,8 +1,18 @@
-export { default } from "./tmc-client.ts"
+export {
+  InvalidCredentialsError,
+  TmcError,
+  TmcHttpError,
+  TmcNetworkError,
+  TmcResponseError,
+  TmcTimeoutError,
+} from "./errors.ts"
+export { TmcClient } from "./tmc-client.ts"
 export type {
-  AuthenticatedUser,
-  AuthenticatedUserDetails,
-  AuthenticateArgs,
-  ExtraFields,
+  CallOptions,
+  Credentials,
+  SignedInUser,
+  TmcClientOptions,
+  UserDetails,
+  UserDetailsOptions,
   UserField,
-} from "./tmc-client.ts"
+} from "./types.ts"

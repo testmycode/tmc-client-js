@@ -39,13 +39,9 @@
     "test": "vitest run --typecheck",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "store": "^2.0.12"
-  },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
     "@types/node": "^26.6.11",
-    "@types/store": "^2.0.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "oxfmt": "0.81.0",
