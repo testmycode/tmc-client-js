@@ -37,10 +37,12 @@
     "prepack": "pnpm run build",
     "prepare": "husky",
     "test": "vitest run --typecheck",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke-test": "node scripts/smoke-test.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
+    "@changesets/cli": "^3.1.0",
     "@types/node": "^26.6.11",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",

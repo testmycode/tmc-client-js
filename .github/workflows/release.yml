@@ -1,0 +1,80 @@
+name: Release
+
+# Pending changesets on master open or update the "Version Packages" PR. Merging it bumps the
+# version, and the next run publishes that version to npm.
+#
+# Auth: npm trusted publishing via OIDC, no NPM_TOKEN. The package's trusted publisher on npmjs.com
+# must name this repo, this workflow file and the npm-publish environment.
+
+on:
+  push:
+    branches:
+      - master
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+      is-unpublished: ${{ steps.registry.outputs.is-unpublished }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nix-env
+        timeout-minutes: 5
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Open or update the Version Packages PR
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: pnpm exec changeset version
+          commit-message: Version packages
+          pr-title: Version packages
+      - name: Check whether this version is on npm
+        id: registry
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if pnpm view "tmc-client-js@$version" version >/dev/null 2>&1; then
+            echo "is-unpublished=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-unpublished=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false' && needs.version.outputs.is-unpublished == 'true'
+    permissions:
+      contents: read
+      # Mints the short-lived OIDC token npm exchanges for publish access; the only credential.
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Add required reviewers on this environment for a manual approval gate.
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nix-env
+        timeout-minutes: 5
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check before publishing
+        run: pnpm run check
+      - name: Publish to npm
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
+        run: pnpm exec changeset publish --git-tag=false

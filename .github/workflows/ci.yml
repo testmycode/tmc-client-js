@@ -1,0 +1,60 @@
+name: CI
+
+permissions: read-all
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nix-env
+        timeout-minutes: 5
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Format, lint, typecheck, test and build
+        run: pnpm run check
+      - name: Pack
+        run: pnpm pack --pack-destination packed
+      - name: Smoke-test the tarball on Node 26
+        run: node scripts/smoke-test.ts packed/*.tgz
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package
+          path: packed/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The oldest Node in engines; CommonJS consumers there rely on require(esm).
+  smoke-test-node-22:
+    needs: check
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: package
+          path: packed
+      - name: Smoke-test the tarball on Node 22
+        run: node scripts/smoke-test.ts packed/*.tgz
