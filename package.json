@@ -2,54 +2,69 @@
   "name": "tmc-client-js",
   "version": "0.0.11",
   "description": "Client for TMC",
-  "main": "dist/tmc-client.common.js",
-  "module": "src/index.js",
-  "browser": "dist/tmc-client.min.js",
-  "types": "dist/index",
-  "license": "MIT OR Apache-2.0",
-  "scripts": {
-    "lint": "eslint src",
-    "prepublish": "rm -rf dist && npm run build && npm run types",
-    "types": "tsc -p jsconfig.json",
-    "build": "NODE_ENV=production webpack --mode=production --env prod",
-    "dev": "webpack --progress --watch --mode=development --env dev"
+  "keywords": [
+    "tmc"
+  ],
+  "homepage": "https://github.com/testmycode/tmc-client-js#readme",
+  "bugs": {
+    "url": "https://github.com/testmycode/tmc-client-js/issues"
   },
+  "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/testmycode/tmc-client-js.git"
   },
-  "keywords": [
-    "tmc"
+  "files": [
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
   ],
-  "author": "",
-  "bugs": {
-    "url": "https://github.com/testmycode/tmc-client-js/issues"
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
   },
-  "homepage": "https://github.com/testmycode/tmc-client-js#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "pnpm run format:check && pnpm run lint:ci && pnpm run typecheck && pnpm run test && pnpm run build",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --fix",
+    "lint:ci": "oxlint --max-warnings=0",
+    "prepack": "pnpm run build",
+    "prepare": "husky",
+    "test": "vitest run --typecheck",
+    "typecheck": "tsc --noEmit",
+    "smoke-test": "node scripts/smoke-test.ts"
+  },
   "devDependencies": {
-    "@babel/core": "^7.21.4",
-    "@babel/eslint-parser": "^7.21.3",
-    "@babel/plugin-transform-runtime": "^7.21.4",
-    "@babel/preset-env": "^7.21.4",
-    "@types/store": "^2.0.2",
-    "babel-loader": "^9.1.2",
-    "babel-plugin-add-module-exports": "^1.0.4",
-    "core-js": "^3.29.1",
-    "eslint": "^8.37.0",
-    "eslint-config-airbnb": "^19.0.4",
-    "eslint-import-resolver-webpack": "^0.13.2",
-    "eslint-plugin-import": "^2.27.5",
-    "eslint-webpack-plugin": "^4.0.0",
-    "terser-webpack-plugin": "^5.3.7",
-    "typescript": "^5.0.3",
-    "webpack": "^5.77.0",
-    "webpack-cli": "^5.0.1"
+    "@arethetypeswrong/core": "^0.18.5",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
-  "dependencies": {
-    "@babel/runtime": "^7.21.0",
-    "fetch-polyfill": "^0.8.2",
-    "store": "^2.0.12",
-    "unfetch": "^5.0.0"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.0",
+      "onFail": "download"
+    }
   },
-  "browserslist": "> 0.25%, not dead"
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.17.0"
 }

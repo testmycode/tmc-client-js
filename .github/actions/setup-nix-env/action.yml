@@ -1,0 +1,22 @@
+name: Setup Nix environment
+description: Install Nix and export this repo's flake devShell (node, pnpm, actionlint, zizmor) to later steps
+runs:
+  using: composite
+  steps:
+    - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
+    - name: Export flake devShell environment
+      shell: bash
+      run: | # zizmor: ignore[github-env] every value written here comes from the pinned Nix flake, never PR/issue-controlled input
+        set -euo pipefail
+        cd "$GITHUB_WORKSPACE"
+        # Written to a file first so a `nix` failure trips set -e instead of hiding in a pipe.
+        nix print-dev-env > /tmp/nix-dev-env.sh
+        source /tmp/nix-dev-env.sh
+
+        expected="v$(node -p 'require("./package.json").devEngines.runtime.version')"
+        if [ "$expected" != "$(node -v)" ]; then
+          echo "::error::package.json devEngines wants node $expected but the flake provides $(node -v)" >&2
+          exit 1
+        fi
+
+        echo "PATH=$PATH" >> "$GITHUB_ENV"
