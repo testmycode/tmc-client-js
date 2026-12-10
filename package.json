@@ -15,7 +15,9 @@
     "url": "git+https://github.com/testmycode/tmc-client-js.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
   ],
   "type": "module",
   "sideEffects": false,
