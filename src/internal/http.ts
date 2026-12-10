@@ -15,6 +15,7 @@ export interface Call {
   timeoutMs: number
 }
 
+/** Starts the call's timeout; pass the result to every request the call makes. */
 export function startCall(callerSignal: AbortSignal | undefined, timeoutMs: number): Call {
   const timeoutSignal = AbortSignal.timeout(timeoutMs)
   return {

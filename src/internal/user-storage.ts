@@ -40,7 +40,7 @@ export class UserStorage {
     try {
       this.#resolve()?.removeItem(USER_KEY)
     } catch {
-      // Same failures as write; there is nothing left to remove from a storage that can't be used.
+      // Same failures as in write.
     }
   }
 

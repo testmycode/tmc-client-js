@@ -7,7 +7,7 @@ export interface ReceivedRequest {
   body: string
 }
 
-/** Answers one request; may throw to simulate a failed `fetch`. */
+/** Answers one request; rejects to simulate a failed `fetch`. */
 export type Route = (request: ReceivedRequest, signal: AbortSignal | null) => Promise<Response>
 
 /** A `fetch` that routes by `METHOD /path` (query string included) and records every request. */
@@ -38,6 +38,7 @@ export function fakeTmc(routes: Record<string, Route>): FakeTmc {
   return { fetch: fakeFetch, requests }
 }
 
+/** A JSON response, as a {@link Route} returns it. */
 export function json(body: unknown, status = 200): Promise<Response> {
   return Promise.resolve(Response.json(body, { status }))
 }
